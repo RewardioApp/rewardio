@@ -1,33 +1,29 @@
-# Rewardio — Telegram Mini App starter
+# Rewardio Telegram Mini App
 
-This repository contains the first working scaffold for Rewardio:
-- Telegram Web App front end
-- Express backend
-- Server-side Telegram `initData` verification
-- PostgreSQL-backed user points and one-time demo task claims
+A Telegram Mini App starter using Node.js, Express, PostgreSQL and Telegram Web App initData validation.
 
-## Important
-This is a starter, not a finished rewards business. Monetag is **not connected yet**. Do not promise or award points for ad views until the Monetag SDK and verified server-to-server postback are configured. Do not put bot tokens or secrets in frontend files or commit them to GitHub.
+## Features in this beta build
+- Bottom navigation: Home, Tasks, Games, Wallet and Profile.
+- Telegram-authenticated account and points balance.
+- One-time starter tasks with server-side point awarding.
+- Daily quiz with server-side answer validation and one attempt per Telegram user per day.
+- Points activity history.
+- PostgreSQL-backed users, task claims, quiz claims and point transactions.
 
 ## Environment variables
-- `BOT_TOKEN`: token from BotFather (server only)
-- `DATABASE_URL`: PostgreSQL connection string
-- `PGSSLMODE=disable`: optional, only if your database does not use SSL
-
-## Run locally
-1. Install Node.js 20 or newer.
-2. Run `npm install`.
-3. Set `BOT_TOKEN` and `DATABASE_URL`.
-4. Run `npm start`.
-5. Open the app inside Telegram after setting its HTTPS URL with BotFather.
+- `BOT_TOKEN`: Telegram bot token (keep secret; configure only in your hosting provider).
+- `DATABASE_URL`: PostgreSQL connection string.
+- `PGSSLMODE=disable` only if your database provider explicitly requires SSL to be disabled. Otherwise leave unset.
 
 ## Deploy
-Deploy as a Node web service with build command `npm install` and start command `npm start`. Add the environment variables in the hosting dashboard. A persistent PostgreSQL database is required for user balances; do not rely on a temporary local filesystem for points.
+Build command: `npm install`
+Start command: `npm start`
 
-## Before public launch
-- Configure the Telegram Mini App URL and menu button.
-- Add a production PostgreSQL database and backups.
-- Add rate limiting, abuse prevention, task rules and admin review.
-- Integrate Monetag using the exact SDK and postback instructions from your publisher dashboard.
-- Validate all ad callbacks on the server before crediting any ad-related reward.
-- Add privacy policy, terms, reward rules and contact details.
+The app creates/updates its required database tables on startup. Open `/health` to verify the service.
+
+## Important beta limitations
+- Monetag is not integrated yet.
+- Withdrawals/redemptions are intentionally disabled; wallet is a points ledger only.
+- The daily quiz currently contains a sample question in `server.js`.
+- The two starter tasks are one-time claims, not recurring daily tasks.
+- Do not promise cash value for points until payout rules, fraud controls, support and a funded redemption process are implemented.

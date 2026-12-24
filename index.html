@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020"><title>Rewardio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css"><script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <main class="app">
+    <header class="top"><div class="brand-mark">R</div><div class="brand-copy"><p class="eyebrow">WELCOME TO</p><h1>Rewardio</h1></div><span class="pill">BETA</span></header>
+    <section class="balance-card"><div class="balance-top"><p class="muted">YOUR POINTS</p><span class="coin">✦</span></div><div class="balance"><span id="points">—</span><small>PTS</small></div><p class="muted" id="greeting">Complete tasks and collect points.</p><div class="balance-progress"><span></span></div><div class="balance-foot"><span>Keep earning every day</span><span id="level-label">Starter</span></div></section>
+
+    <section class="page active" id="page-home">
+      <div class="section-heading"><div><p class="eyebrow">YOUR OVERVIEW</p><h2>Daily progress</h2></div><span class="date-chip" id="today-label">TODAY</span></div>
+      <div class="stats-grid"><article class="stat-card"><span class="stat-icon">✓</span><strong id="done-count">0/2</strong><small>Tasks completed</small></article><article class="stat-card"><span class="stat-icon purple">✦</span><strong id="home-points">—</strong><small>Total points</small></article></div>
+      <div class="section-heading compact"><div><p class="eyebrow">EARN MORE</p><h2>Daily tasks</h2></div><button class="text-button" data-go="tasks">View all ›</button></div>
+      <div id="home-tasks" class="tasks"><div class="loading">Loading your tasks…</div></div>
+      <article class="promo-card"><div><p class="eyebrow">CHALLENGE YOURSELF</p><h3>Ready for a quick quiz?</h3><p>Answer a question and collect extra points.</p><button class="primary-button" data-go="games">Play now <span>→</span></button></div><div class="promo-art">🧠</div></article>
+    </section>
+
+    <section class="page" id="page-tasks"><div class="page-intro"><p class="eyebrow">EARN REWARDS</p><h2>Daily tasks</h2><p>Complete available activities and grow your balance.</p></div><div class="task-summary"><span>Available activities</span><strong id="task-count">2 tasks</strong></div><div id="tasks" class="tasks"><div class="loading">Loading your tasks…</div></div><p class="fine-print">Tasks and rewards may change. Each activity can only be claimed once.</p></section>
+
+    <section class="page" id="page-games"><div class="page-intro"><p class="eyebrow">PLAY & LEARN</p><h2>Mini games</h2><p>Take a short daily challenge and earn points.</p></div><article class="game-card"><div class="game-heading"><span class="game-icon">🧠</span><span class="reward-tag">+15 PTS</span></div><p class="eyebrow">DAILY QUIZ</p><h3 id="quiz-question">Loading today's question…</h3><div id="quiz-options" class="quiz-options"></div><p id="quiz-feedback" class="quiz-feedback" aria-live="polite"></p><button id="quiz-submit" class="primary-button full" disabled>Submit answer</button></article><div class="coming-card"><span>🎮</span><div><strong>More games coming soon</strong><p>New challenges will be added in future updates.</p></div></div></section>
+
+    <section class="page" id="page-wallet"><div class="page-intro"><p class="eyebrow">YOUR REWARDS</p><h2>My wallet</h2><p>Track the points you've earned in Rewardio.</p></div><article class="wallet-card"><span>AVAILABLE BALANCE</span><div><strong id="wallet-points">—</strong><small>PTS</small></div><p>Points are currently in beta and cannot yet be withdrawn.</p></article><div class="section-heading compact"><h2>Recent activity</h2><span class="count">History</span></div><div id="history" class="history-list"><div class="loading">Loading activity…</div></div><div class="notice-card"><span>ⓘ</span><p>Redemption options will appear here once reward payments are officially enabled. Never pay a fee to claim points.</p></div></section>
+
+    <section class="page" id="page-profile"><div class="page-intro"><p class="eyebrow">YOUR ACCOUNT</p><h2>Profile</h2><p>Account details connected to your Telegram.</p></div><article class="profile-card"><div class="avatar" id="avatar">R</div><div><strong id="profile-name">Rewardio member</strong><span id="profile-username">Telegram account</span></div><span class="verified">✓</span></article><div class="settings-list"><div class="setting-row"><span>🪙</span><div><strong>Points balance</strong><small>Your current Rewardio points</small></div><b id="profile-points">—</b></div><div class="setting-row"><span>🛡️</span><div><strong>Secure account</strong><small>Verified through Telegram</small></div><b class="safe">Active</b></div><div class="setting-row"><span>ℹ️</span><div><strong>App version</strong><small>Rewardio Beta</small></div><b>1.0</b></div></div><p class="fine-print">Rewardio is in beta. Features and reward availability may change.</p></section>
+
+    <nav class="bottom-nav" aria-label="Main navigation"><button class="nav-item active" data-page="home"><span>⌂</span><small>Home</small></button><button class="nav-item" data-page="tasks"><span>▤</span><small>Tasks</small></button><button class="nav-item" data-page="games"><span>♧</span><small>Games</small></button><button class="nav-item" data-page="wallet"><span>▣</span><small>Wallet</small></button><button class="nav-item" data-page="profile"><span>◉</span><small>Profile</small></button></nav>
+    <div id="notice" class="notice" role="status"></div>
+  </main><script src="/app.js"></script>
+</body></html>
