@@ -1,4 +1,3 @@
-
 const tg = window.Telegram?.WebApp;
 
 if (tg) {
@@ -20,14 +19,24 @@ const notice = document.getElementById("notice");
 let currentUser = null;
 let selectedAnswer = null;
 let quizData = null;
+let adInProgress = false;
 
+const AD_REWARD = 5;
+
+// Helpers
 function showNotice(message) {
+  if (!notice) return;
+
   notice.textContent = message;
   notice.classList.add("show");
 
   setTimeout(() => {
     notice.classList.remove("show");
-  }, 2800);
+  }, 3500);
+}
+
+function wait(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 async function api(path, options = {}) {
@@ -139,7 +148,6 @@ function renderTasks(tasks, containerId) {
         );
 
         updatePoints(result.points);
-
         showNotice(`You earned ${result.awarded} points!`);
 
         await loadTasks();
@@ -157,6 +165,162 @@ function renderTasks(tasks, containerId) {
   });
 }
 
+// Create rewarded ad card
+function renderAdCard(containerId) {
+  const container = document.getElementById(containerId);
+
+  if (!container) return;
+
+  const card = document.createElement("article");
+  card.className = "task";
+
+  const icon = document.createElement("div");
+  icon.className = "task-icon";
+  icon.textContent = "🎁";
+
+  const info = document.createElement("div");
+  info.className = "task-info";
+
+  const title = document.createElement("h3");
+  title.textContent = "Watch an Ad";
+
+  const description = document.createElement("p");
+  description.textContent =
+    "Watch a rewarded ad and earn points.";
+
+  const reward = document.createElement("div");
+  reward.className = "reward";
+  reward.textContent = `+${AD_REWARD} points`;
+
+  info.append(title, description, reward);
+
+  const button = document.createElement("button");
+  button.textContent = `Watch Ad +${AD_REWARD}`;
+  button.className = "watch-ad-button";
+
+  button.addEventListener("click", () => {
+    watchRewardedAd(button);
+  });
+
+  card.append(icon, info, button);
+  container.append(card);
+}
+
+// Check Monetag SDK availability
+function getMonetagFunction() {
+  return window.show_12569820;
+}
+
+// Wait for server-side postback confirmation
+async function waitForAdReward(ymid) {
+  const attempts = 20;
+
+  for (let i = 0; i < attempts; i++) {
+    await wait(1500);
+
+    const result = await api(
+      `/api/ads/status/${encodeURIComponent(ymid)}`
+    );
+
+    if (result.status === "rewarded") {
+      return result;
+    }
+
+    if (result.status === "not_valued") {
+      return result;
+    }
+  }
+
+  return null;
+}
+
+// Watch rewarded ad
+async function watchRewardedAd(button) {
+  if (adInProgress) return;
+
+  if (!initData) {
+    showNotice("Please open Rewardio inside Telegram.");
+    return;
+  }
+
+  const showAd = getMonetagFunction();
+
+  if (typeof showAd !== "function") {
+    showNotice("The ad is not ready. Please try again later.");
+    return;
+  }
+
+  adInProgress = true;
+
+  const originalText = button.textContent;
+  button.disabled = true;
+  button.textContent = "Preparing ad...";
+
+  try {
+    // Create a unique ad record on our server
+    const created = await api("/api/ads/create", {
+      method: "POST",
+      body: "{}"
+    });
+
+    const ymid = created.ymid;
+
+    if (!ymid) {
+      throw new Error("Could not prepare the ad.");
+    }
+
+    button.textContent = "Loading ad...";
+
+    // Show Rewarded Interstitial
+    const adResult = await showAd({
+      ymid,
+      requestVar: "rewardio_watch_button"
+    });
+
+    // The SDK may resolve even when the event is not monetized.
+    if (adResult?.reward_event_type !== "valued") {
+      showNotice("This ad did not qualify for a reward.");
+      return;
+    }
+
+    button.textContent = "Verifying reward...";
+
+    // Wait for the Monetag server-to-server postback
+    const confirmation = await waitForAdReward(ymid);
+
+    if (confirmation?.status === "rewarded") {
+      await loadProfile();
+      await loadWallet();
+
+      showNotice(`Success! You earned ${AD_REWARD} points! 🎉`);
+
+      if (tg?.HapticFeedback) {
+        tg.HapticFeedback.notificationOccurred("success");
+      }
+
+    } else if (confirmation?.status === "not_valued") {
+      showNotice("This ad was not eligible for points.");
+
+    } else {
+      showNotice(
+        "Your ad is awaiting confirmation. Please check your wallet shortly."
+      );
+    }
+
+  } catch (error) {
+    console.error("Rewarded ad error:", error);
+
+    showNotice(
+      "The ad could not be verified. Please try again later."
+    );
+
+  } finally {
+    adInProgress = false;
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+}
+
 // Load tasks
 async function loadTasks() {
   const data = await api("/api/tasks");
@@ -170,6 +334,10 @@ async function loadTasks() {
 
   renderTasks(tasks, "tasks");
   renderTasks(tasks, "home-tasks");
+
+  // Add the ad card to both pages
+  renderAdCard("tasks");
+  renderAdCard("home-tasks");
 }
 
 // Load profile
@@ -335,7 +503,6 @@ async function loadWallet() {
       details.append(title, date);
 
       const points = document.createElement("strong");
-
       const amount = Number(item.points) || 0;
 
       points.textContent =
@@ -369,9 +536,7 @@ async function start() {
       "Telegram login is required.";
 
     document.getElementById("points").textContent = "0";
-
     document.getElementById("wallet-points").textContent = "0";
-
     document.getElementById("profile-points").textContent = "0 PTS";
 
     showNotice("Please open Rewardio inside Telegram.");
